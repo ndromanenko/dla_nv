@@ -1,0 +1,11 @@
+train:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: data/LJSpeech-1.1
+  part: train
+  segment_size: 16384
+  val_size: 100
+val:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: data/LJSpeech-1.1
+  part: val
+  val_size: ${datasets.train.val_size}

@@ -1,0 +1,23 @@
+generator:
+  _target_: src.model.hifigan_model.Generator
+  n_filters: 80
+  kernel_size: 7
+  hidden_channels: 512
+  upsample_kernel_sizes: [16, 16, 4, 4]
+  resblock_kernel_sizes: [3, 7, 11]
+  dilations: [1, 3, 5]
+  negative_slope: 0.1
+mpd:
+  _target_: src.model.hifigan_model.MPD
+  channels: [1, 32, 128, 512, 1024, 1024]
+  kernel_sizes: [5, 5, 5, 5, 5]
+  strides: [3, 3, 3, 3, 1]
+  periods: [2, 3, 5, 7, 11]
+  negative_slope: 0.1
+msd:
+  _target_: src.model.hifigan_model.MSD
+  channels: [1, 32, 64, 128, 256, 512, 512, 512]
+  kernel_sizes: [15, 41, 41, 41, 41, 41, 5]
+  strides: [1, 2, 2, 4, 4, 1, 1]
+  groups: [1, 4, 8, 16, 16, 16, 1]
+  negative_slope: 0.1
