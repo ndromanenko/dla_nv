@@ -24,6 +24,7 @@ def main(config):
     tacotron2 = Tacotron2.from_hparams(
         source="speechbrain/tts-tacotron2-ljspeech",
         savedir="pretrained/tacotron2",
+        overrides={"max_decoder_steps": config.max_decoder_steps},
         run_opts={"device": device},
     )
 

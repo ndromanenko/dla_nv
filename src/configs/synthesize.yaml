@@ -6,3 +6,4 @@ checkpoint: checkpoints/hifigan_seg32k.pth
 save_dir: data/synthesized
 text: null
 resynthesize: False
+max_decoder_steps: 3000
