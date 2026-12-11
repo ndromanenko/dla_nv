@@ -39,7 +39,9 @@ def main(config):
     utmos = UTMOSMetric(device)
 
     optimizer_g = instantiate(config.optimizer, params=generator.parameters())
-    optimizer_d = instantiate(config.optimizer, params=chain(mpd.parameters(), msd.parameters()))
+    optimizer_d = instantiate(
+        config.optimizer, params=chain(mpd.parameters(), msd.parameters())
+    )
     lr_scheduler_g = instantiate(config.lr_scheduler, optimizer=optimizer_g)
     lr_scheduler_d = instantiate(config.lr_scheduler, optimizer=optimizer_d)
 

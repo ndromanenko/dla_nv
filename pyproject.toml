@@ -12,6 +12,7 @@ dependencies = [
     "pandas<3",
     "scipy>=1.18.1",
     "soundfile>=0.14.0",
+    "speechbrain>=1.1.2",
     "torch==2.8.0",
     "torch-audiomentations>=0.12.0",
     "torchaudio==2.8.0",
@@ -20,6 +21,7 @@ dependencies = [
     "utmos-pytorch>=0.1.0",
     "wandb>=0.30.0",
     "wget>=3.2",
+    "yadisk>=3.5.0",
 ]
 
 [dependency-groups]

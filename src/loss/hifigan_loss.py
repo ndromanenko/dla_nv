@@ -7,7 +7,7 @@ def discriminator_loss(real_scores, fake_scores):
 
     for real, fake in zip(real_scores, fake_scores):
         loss_real = ((real - 1) ** 2).mean()
-        loss_fake = (fake ** 2).mean()
+        loss_fake = (fake**2).mean()
 
         loss += loss_real + loss_fake
 

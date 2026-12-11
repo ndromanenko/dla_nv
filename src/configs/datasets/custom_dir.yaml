@@ -1,4 +1,3 @@
 test:
   _target_: src.datasets.CustomDirDataset
-  dir: "test_audio"
-  instance_transforms: ${transforms.instance_transforms.inference}
+  data_dir: data/test_data

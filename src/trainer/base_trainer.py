@@ -253,7 +253,9 @@ class BaseTrainer:
 
     def _progress(self, batch_idx):
         base = "[{}/{} ({:.0f}%)]"
-        return base.format(batch_idx, self.epoch_len, 100.0 * batch_idx / self.epoch_len)
+        return base.format(
+            batch_idx, self.epoch_len, 100.0 * batch_idx / self.epoch_len
+        )
 
     @abstractmethod
     def _log_batch(self, batch_idx, batch, mode="train"):

@@ -22,11 +22,15 @@ class Trainer(BaseTrainer):
         mel_fake = self.mel(audio_fake.squeeze(1))
         mel_loss = F.l1_loss(mel_fake, mel)
 
-        batch.update(mel=mel, audio_fake=audio_fake, mel_fake=mel_fake, mel_loss=mel_loss)
+        batch.update(
+            mel=mel, audio_fake=audio_fake, mel_fake=mel_fake, mel_loss=mel_loss
+        )
 
         if not self.is_train:
             metrics.update("mel_loss", mel_loss.item())
-            metrics.update("utmos", self.utmos(audio_fake.squeeze(1), self.mel.config.sr))
+            metrics.update(
+                "utmos", self.utmos(audio_fake.squeeze(1), self.mel.config.sr)
+            )
             return batch
 
         self.optimizer_d.zero_grad()
@@ -36,7 +40,9 @@ class Trainer(BaseTrainer):
             fake_scores, _ = discriminator(audio_fake.detach())
             loss_d = loss_d + discriminator_loss(real_scores, fake_scores)
         loss_d.backward()
-        grad_norm_d = self._get_grad_norm(chain(self.mpd.parameters(), self.msd.parameters()))
+        grad_norm_d = self._get_grad_norm(
+            chain(self.mpd.parameters(), self.msd.parameters())
+        )
         self.optimizer_d.step()
 
         self.optimizer_g.zero_grad()
@@ -48,7 +54,11 @@ class Trainer(BaseTrainer):
             adv_loss = adv_loss + generator_loss(fake_scores)
             fm_loss = fm_loss + feature_matching_loss(real_features, fake_features)
 
-        loss_g = adv_loss + self.config.loss_weights.fm * fm_loss + self.config.loss_weights.mel * mel_loss
+        loss_g = (
+            adv_loss
+            + self.config.loss_weights.fm * fm_loss
+            + self.config.loss_weights.mel * mel_loss
+        )
         loss_g.backward()
         grad_norm_g = self._get_grad_norm(self.generator.parameters())
         self.optimizer_g.step()
@@ -65,6 +75,10 @@ class Trainer(BaseTrainer):
     def _log_batch(self, batch_idx, batch, mode="train"):
         sample_rate = self.mel.config.sr
         self.writer.add_audio("audio", batch["audio"][0], sample_rate=sample_rate)
-        self.writer.add_audio("audio_fake", batch["audio_fake"][0], sample_rate=sample_rate)
+        self.writer.add_audio(
+            "audio_fake", batch["audio_fake"][0], sample_rate=sample_rate
+        )
         self.writer.add_image("mel", plot_spectrogram(batch["mel"][0].detach().cpu()))
-        self.writer.add_image("mel_fake", plot_spectrogram(batch["mel_fake"][0].detach().cpu()))
+        self.writer.add_image(
+            "mel_fake", plot_spectrogram(batch["mel_fake"][0].detach().cpu())
+        )

@@ -113,3 +113,8 @@ outputs/
 .vscode/
 .idea/
 __MACOSX/
+
+# model weights and generated audio
+checkpoints/
+pretrained/
+samples/

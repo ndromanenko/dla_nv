@@ -1,29 +1,27 @@
 from pathlib import Path
 
 import torchaudio
+from torch.utils.data import Dataset
 
-from src.datasets.base_dataset import BaseDataset
 
+class CustomDirDataset(Dataset):
+    def __init__(self, data_dir, sample_rate=22050):
+        self.paths = sorted(Path(data_dir, "transcriptions").glob("*.txt"))
+        self.audio_dir = Path(data_dir, "gt_audio")
+        self.sample_rate = sample_rate
 
-class CustomDirDataset(BaseDataset):
-    def __init__(self, dir, *args, **kwargs):
-        data = []
-        audio_dir = dir + "/audio"
-        transcription_dir = dir + "/transcriptions"
-        for path in Path(audio_dir).iterdir():
-            entry = {}
-            if path.suffix in [".mp3", ".wav", ".flac", ".m4a"]:
-                entry["path"] = str(path)
-                entry["text"] = ""
-                audio_info = torchaudio.info(str(path))
-                entry["audio_len"] = audio_info.num_frames / audio_info.sample_rate
-                if transcription_dir and Path(transcription_dir).exists():
-                    transc_path = Path(transcription_dir) / (path.stem + ".txt")
-                    if transc_path.exists():
-                        with transc_path.open() as f:
-                            entry["text"] = f.read().strip()
-                else:
-                    entry["text"] = ""
-            if len(entry) > 0:
-                data.append(entry)
-        super().__init__(data, *args, **kwargs)
+    def __len__(self):
+        return len(self.paths)
+
+    def __getitem__(self, ind):
+        path = self.paths[ind]
+        item = {"name": path.stem, "text": path.read_text().strip()}
+
+        audio_path = self.audio_dir / f"{path.stem}.wav"
+        if audio_path.exists():
+            audio, sr = torchaudio.load(audio_path)
+            item["audio"] = torchaudio.functional.resample(
+                audio.mean(0), sr, self.sample_rate
+            )
+
+        return item
